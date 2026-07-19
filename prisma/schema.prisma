@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  USER
+}
+
+enum Category {
+  HARDWARE
+  SOFTWARE
+  FURNITURE
+  VEHICLES
+  INFRASTRUCTURE
+}
+
+enum AssetStatus {
+  AVAILABLE
+  ASSIGNED
+  MAINTENANCE
+  RETIRED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  assets    Asset[]  @relation("AssignedAssets")
+}
+
+model Asset {
+  id           String      @id @default(uuid())
+  name         String
+  category     Category
+  serialNumber String      @unique
+  status       AssetStatus @default(AVAILABLE)
+  purchaseDate DateTime
+  assignedToId String?
+  assignedTo   User?       @relation("AssignedAssets", fields: [assignedToId], references: [id])
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
